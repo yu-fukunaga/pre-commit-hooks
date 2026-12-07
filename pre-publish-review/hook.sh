@@ -44,8 +44,11 @@ case "$agent" in
     ;;
 esac
 
-if [ -z "${PRE_COMMIT_TO_REF:-}" ]; then
-  echo "Not run by pre-commit (PRE_COMMIT_TO_REF is empty)" >&2
+# push する先頭のコミット。最初の push（ルートコミットを含む）では
+# pre-commit が PRE_COMMIT_TO_REF を渡さないので、PRE_COMMIT_LOCAL_BRANCH を使う
+to_ref="${PRE_COMMIT_TO_REF:-${PRE_COMMIT_LOCAL_BRANCH:-}}"
+if [ -z "$to_ref" ]; then
+  echo "Not run by pre-commit (PRE_COMMIT_TO_REF and PRE_COMMIT_LOCAL_BRANCH are empty)" >&2
   exit 1
 fi
 
@@ -53,7 +56,7 @@ prompt_file="$(cd "$(dirname "$0")" && pwd)/prompt.md"
 
 # push 先のリモートにまだ無いコミットだけを、メッセージ・作者・差分つきで集める
 patch=$(git log -p --reverse --format='commit %H%nAuthor: %an <%ae>%n%n%B' \
-  "$PRE_COMMIT_TO_REF" --not --remotes="${PRE_COMMIT_REMOTE_NAME:-origin}")
+  "$to_ref" --not --remotes="${PRE_COMMIT_REMOTE_NAME:-origin}")
 
 [ -z "${patch//[[:space:]]/}" ] && exit 0
 
