@@ -27,10 +27,15 @@ else
 
   bump=none
   while read -r subject; do
-    pr=$(grep -oE '#[0-9]+' <<< "$subject" | tail -n 1 | tr -d '#' || true)
+    # 件名の末尾の (#123) だけを PR 番号とみなす
+    pr=$(sed -nE 's/.*\(#([0-9]+)\)$/\1/p' <<< "$subject")
     head=""
     if [ -n "$pr" ]; then
-      head=$(gh pr view "$pr" --json headRefName --jq .headRefName || true)
+      # 失敗したら止める（番号を間違えて出さないため）
+      if ! head=$(gh pr view "$pr" --json headRefName --jq .headRefName); then
+        echo "Failed to look up PR #$pr" >&2
+        exit 1
+      fi
     fi
     case "$head" in
       docs/* | dependabot/*)
