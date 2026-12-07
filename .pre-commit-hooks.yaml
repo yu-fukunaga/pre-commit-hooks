@@ -1,0 +1,10 @@
+- id: pre-publish-review
+  name: pre-publish ai review
+  description: push されるコミットを AI がレビューし、公開して問題ないかを判定する
+  entry: pre-publish-review/hook.sh
+  language: script
+  stages: [pre-push]
+  pass_filenames: false
+  always_run: true
+  require_serial: true
+  verbose: true
