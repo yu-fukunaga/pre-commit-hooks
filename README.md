@@ -45,9 +45,10 @@ To push anyway: `SKIP=pre-publish-review git push`.
 
 All hooks share one version, with tags like `v0.1.0`.
 Each push to `main` runs [`release.yml`](.github/workflows/release.yml).
-It looks at the pull requests merged since the last tag:
-if any came from a `feat/*` branch, it bumps the minor version, otherwise the patch version.
-Pull requests from `docs/*` and `dependabot/*` branches don't count.
+It releases only when files that users get have changed since the last tag.
+Files that users don't get (README, `.github/`, `scripts/`, ...) are listed in
+`not_delivered` in [`scripts/release.sh`](scripts/release.sh); add new ones there.
+Each release bumps the minor version (`v0.1.0` → `v0.2.0`).
 Then it makes the tag and a GitHub Release.
 
 ## Adding a hook
