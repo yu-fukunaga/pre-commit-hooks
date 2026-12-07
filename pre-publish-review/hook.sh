@@ -72,8 +72,10 @@ if ! result=$(printf '%s' "$patch" | "$cli" "${cli_args[@]}" -p "$(cat "$prompt_
   exit 1
 fi
 
-verdict=$(printf '%s\n' "$result" | head -n 1 | tr -d '[:space:]')
-comments=$(printf '%s\n' "$result" | tail -n +2)
+# 答えが空行や ``` で始まることがあるので、最初の VERDICT: の行を判定にする。
+# 指摘はその後ろの行から、``` の行を除いたもの
+verdict=$(printf '%s\n' "$result" | awk '/^[[:space:]]*VERDICT:/ { gsub(/[[:space:]]/, ""); print; exit }')
+comments=$(printf '%s\n' "$result" | awk 'found && !/^[[:space:]]*```/ { print } /^[[:space:]]*VERDICT:/ { found = 1 }')
 
 case "$verdict" in
   VERDICT:OK)
