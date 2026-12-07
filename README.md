@@ -15,6 +15,7 @@ Add to a repository's `.pre-commit-config.yaml`:
 
 ```yaml
 default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
 
 repos:
   - repo: https://github.com/yu-fukunaga/pre-commit-hooks
